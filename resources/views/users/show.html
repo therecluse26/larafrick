@@ -1,0 +1,13 @@
+@extends(layouts.app)
+
+@section(title, User {{ id }})
+
+@section(content)
+<h1>User #{{ id }}</h1>
+@if(admin)
+<p><span class="badge">Administrator</span></p>
+@else
+<p>A regular user. Try <a href="/users/1">user 1</a>.</p>
+@endif
+<p><a href="/">Back</a></p>
+@endsection
