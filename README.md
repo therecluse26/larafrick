@@ -1,5 +1,7 @@
 # Larafrick
 
+<img width="1672" height="941" alt="1b54eb5a-408d-48b7-90f8-670207b459b7" src="https://github.com/user-attachments/assets/2483801d-d31a-45b7-84b8-4048262cc858" />
+
 **Laravel reimagined in idiomatic Brainf\*ck.**
 
 Laravel came to Rust. Laravel came to Go. Every language deserves an elegant web
