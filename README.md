@@ -50,12 +50,12 @@ That `5` came from `http/handlers/add.bf`.
 
 | File                   | Size       | What it is                                                     |
 | ---------------------- | ---------- | -------------------------------------------------------------- |
-| `larafrick.bf`         | 235 KB     | The command line: `new`, `build`, `serve`, `route:list`, `make:*` |
+| `larafrick.bf`         | 234 KB     | The command line: `new`, `build`, `serve`, `route:list`, `make:*` |
 | `framework/kernel.bf`  | 138 KB     | Reads the HTTP request onto the tape                           |
 | `framework/respond.bf` | 146 KB     | Picks the status and prints the status line and the headers    |
 | `framework/finish.bf`  | 41 KB      | Prints the built-in error page when no view did                |
-| `framework/build.bf`   | 558 KB     | The route compiler                                             |
-| `framework/view.bf`    | 524 KB     | The view compiler                                              |
+| `framework/build.bf`   | 549 KB     | The route compiler                                             |
+| `framework/view.bf`    | 52 KB      | The view compiler                                              |
 | `framework/check.bf`   | 4 KB       | The handler checker                                            |
 | `framework/lbf.c`      | 457 lines  | The Brainf\*ck interpreter: the "PHP binary" of Larafrick      |
 
@@ -102,13 +102,17 @@ test -f bootstrap/app.bf || { echo "larafrick: run this in a Larafrick app folde
 test ! -e resources/views/posts/show.html || { echo 'larafrick: this already exists: resources/views/posts/show.html' >&2; exit 1; }
 mkdir -p "$(dirname resources/views/posts/show.html)" || exit 1
 cat > resources/views/posts/show.html <<'LARAFRICK'
-@extends(layouts.app)
-
-@section(title, posts.show)
-
-@section(content)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>posts.show</title>
+</head>
+<body>
 <h1>posts.show</h1>
-@endsection
+</body>
+</html>
 LARAFRICK
 echo 'larafrick: made resources/views/posts/show.html'
 ```
@@ -128,7 +132,7 @@ Brainf\*ck made every decision before `sh` saw it. The build works the same way:
 | Controllers                            | Handlers: `http/handlers/*.bf`                                  |
 | Middleware                             | Middleware: `http/middleware/*.bf`                              |
 | Validation, 422 responses              | Rules on route parameters, with Laravel's messages             |
-| Templates                              | Views: `{{ }}`, `{!! !!}`, `@if`, `@extends`, `@section`, `@yield`, `@include` |
+| Templates                              | Views: HTML pages with `{{ }}` and `{!! !!}` placeholders      |
 | `resources/views/errors/404...`        | `resources/views/errors/404.html`                               |
 | `public/index.php`                     | `public/index.bf`                                               |
 | PHP                                    | `lbf`                                                           |
@@ -371,6 +375,9 @@ example, `http/handlers/add.bf` adds two digits. It writes the name `sum` at
 cells 6352, 6356 and 6360 and the digits of the sum at 6448 and up. The view
 prints it with `{{ sum }}`.
 
+Views have no `@if`, so a handler picks the words. `http/handlers/users/show.bf`
+writes `an administrator` or `a regular user` into a slot named `role`.
+
 To **redirect**, write `302` into cells 8 to 10, add 1 to HALT and write the
 target into slot 20. `http/handlers/home.bf` does that.
 
@@ -385,42 +392,36 @@ The handlers of the example app have notes. Read them: they are mostly `>` and
 
 ## Views
 
-Views live in `resources/views/` and end in `.html`. The build compiles each
-one into Brainf\*ck with `framework/view.bf`.
+Views live in `resources/views/` and end in `.html`. A view is one whole HTML
+page. The build compiles each one into Brainf\*ck with `framework/view.bf`.
 
 ```html
-@extends(layouts.app)
-
-@section(title, User {{ id }})
-
-@section(content)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>User {{ id }}</title>
+</head>
+<body>
 <h1>User #{{ id }}</h1>
-@if(admin)
-<p><span class="badge">Administrator</span></p>
-@else
-<p>A regular user.</p>
-@endif
-@include(partials.footer)
-@endsection
+<p>This user is {{ role }}.</p>
+{{-- the users.show handler wrote role --}}
+</body>
+</html>
 ```
 
-| Syntax                               | What it does                                             |
-| ------------------------------------ | -------------------------------------------------------- |
-| `{{ name }}`                         | Print a value, HTML-escaped: `& < > " '` become entities. |
-| `{!! name !!}`                       | Print a value as it is.                                  |
-| `{{-- note --}}`                     | A comment. It prints nothing.                            |
-| `@if(name) ... @else ... @endif`     | Show a part when the value is not empty and not `0`.     |
-| `@if(!name) ... @endif`              | Show a part when the value is empty or `0`.              |
-| `@extends(layouts.app)`              | Put this view inside a layout.                           |
-| `@section(content) ... @endsection`  | Fill a section of the layout.                            |
-| `@section(title, Welcome)`           | A short section on one line. It may hold `{{ values }}`. |
-| `@yield(content)`                    | In a layout: print a section.                            |
-| `@include(partials.nav)`             | Paste another view here.                                 |
-| `@@`                                 | A literal `@`.                                           |
+| Syntax           | What it does                                              |
+| ---------------- | --------------------------------------------------------- |
+| `{{ name }}`     | Print a value, HTML-escaped: `& < > " '` become entities. |
+| `{!! name !!}`   | Print a value as it is.                                   |
+| `{{-- note --}}` | A comment. It prints nothing.                             |
 
-A line that holds only a directive and spaces disappears from the output.
-Layouts, sections and includes are put together at build time. `@include` and
-`@extends` can nest 7 levels deep, and `@if` can nest 16 levels deep.
+Every other byte prints as it is, including `@` and a single `{`. A value name
+has 1 to 23 letters, digits, `_`, `-` and dots.
+
+Views have no layouts, no includes and no `@if`. When a page must change, a
+handler writes the words into a data slot, and the view prints them. See
+[Handlers](#handlers).
 
 ### Values
 
@@ -453,7 +454,8 @@ A value that no slot has prints nothing.
 For an error, Larafrick renders `resources/views/errors/<status>.html` when it
 exists, and its built-in error page when it does not. Error views work for
 400, 401, 403, 404, 405, 408, 410, 413, 414, 418, 419, 422, 429, 431, 500 and
-503. They can extend your layout.
+503. An error view is a whole page too. It can print `{{ status }}`,
+`{{ reason }}` and `{{ message }}`.
 
 ## The command line
 
@@ -524,6 +526,7 @@ Larafrick is a real framework with honest limits:
 - **Small numbers.** A cell holds 0 to 255.
 - **Fixed sizes.** 8 path segments of 63 bytes. Header values are cut to 95
   bytes. 4 data slots.
+- **Plain views.** A view is one whole page, with no layouts, includes or `@if`.
 - **One request per connection.** Every response has `Connection: close`.
 
 ## FAQ
@@ -532,7 +535,7 @@ Larafrick is a real framework with honest limits:
 The name is. The framework is not. It routes, validates, runs middleware,
 escapes your output and returns correct status codes.
 
-**Did someone write 2 MB of Brainf\*ck by hand?**
+**Did someone write a megabyte of Brainf\*ck by hand?**
 No. A compiler wrote the framework's Brainf\*ck once, and then the compiler was
 thrown away. What is left is the Brainf\*ck. It is not meant to be read. It is
 Brainf\*ck.

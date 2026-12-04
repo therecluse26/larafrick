@@ -1,8 +1,33 @@
-@extends(layouts.app)
-
-@section(title, Welcome)
-
-@section(content)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome | Larafrick</title>
+<style>
+:root{--bg:#fdfdfc;--fg:#1b1b18;--muted:#706f6c;--line:#e3e3e0;--accent:#f53003;--card:#fff;--code:#f4f4f2}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#ededec;--muted:#a1a09a;--line:#3e3e3a;--accent:#ff4433;--card:#161615;--code:#1f1f1d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:44rem;margin:0 auto;padding:3rem 1rem 1rem}
+h1{font-size:2.25rem;line-height:1.15;margin:0 0 .5rem;letter-spacing:-.02em}
+h1 .censored{color:var(--accent)}
+h2{font-size:1.1rem;margin:2rem 0 .5rem}
+a{color:var(--accent)}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:.1em .35em;border-radius:4px}
+.lead{font-size:1.2rem;color:var(--muted);margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0}
+.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:.1rem .75rem;font-size:.85rem;font-weight:600}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:0}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+ul{padding-left:1.25rem}
+li{margin:.25rem 0}
+footer{max-width:44rem;margin:0 auto;padding:1rem 1rem 3rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
 <h1>Lara<span class="censored">frick</span></h1>
 <p class="lead">Laravel reimagined in idiomatic Brainf*ck.</p>
 
@@ -10,7 +35,7 @@
 <p>A Brainf*ck program read your request, matched a route and printed this page. This is what it read:</p>
 <dl>
 <dt>Method</dt><dd><code>{{ method }}</code></dd>
-<dt>Your browser</dt><dd>@if(header.user-agent){{ header.user-agent }}@else<em>did not say</em>@endif</dd>
+<dt>Your browser</dt><dd>{{ header.user-agent }}</dd>
 </dl>
 </div>
 
@@ -19,10 +44,13 @@
 <li><a href="/hello/World">/hello/World</a>: a route parameter in a view</li>
 <li><a href="/hello/R2D2">/hello/R2D2</a>: validation (<code>alpha</code>) fails with 422</li>
 <li><a href="/add/2/3">/add/2/3</a>: a handler that adds numbers in Brainf*ck</li>
-<li><a href="/users/1">/users/1</a> and <a href="/users/7">/users/7</a>: a handler that sets a flag for the view</li>
+<li><a href="/users/1">/users/1</a> and <a href="/users/7">/users/7</a>: a handler that writes a value for the view</li>
 <li><a href="/brew/tea">/brew/tea</a> and <a href="/brew/coffee">/brew/coffee</a>: a handler that aborts with 418</li>
 <li><a href="/admin">/admin</a>: middleware that wants an <code>Authorization</code> header</li>
 <li><a href="/home">/home</a>: a redirect</li>
 <li><a href="/nope">/nope</a>: a custom 404 page</li>
 </ul>
-@endsection
+</main>
+<footer>Larafrick &middot; every byte of this page was printed by Brainf*ck.</footer>
+</body>
+</html>
