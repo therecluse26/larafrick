@@ -9,7 +9,8 @@ framework, so here is one for the language with eight commands and no strings.
 
 Larafrick is a real web framework, and it is 100% Brainf\*ck. The HTTP kernel,
 the router, the validator, the view compiler, the build and the command line
-are all `.bf` files. Your routes, middleware and handlers are Brainf\*ck too.
+are all `.bf` files. You write your handlers and middleware in Brainf\*ck. Even
+your list of routes is a Brainf\*ck program.
 
 The build turns your app into **one Brainf\*ck program**, `public/index.bf`. Each
 HTTP request arrives on that program's stdin as raw bytes. The program parses
@@ -223,8 +224,36 @@ GET|POST /search                  search
 ANY      /ping                    ping
 ```
 
-You do not have to write that Brainf\*ck yourself. `make:route` adds the
-Brainf\*ck that prints one more line:
+Each route is Brainf\*ck that prints its line. You can write a route by hand.
+This route prints `GET /ping ping`:
+
+```bf
+GET /ping ping
+
+++++++++[>++++>+++++++++>++++++++++++++<<<-]   cells 1 2 3 get 32 72 112
+>>-.                                           G
+--.                                            E
++++++++++++++++.                               T
+<.                                             space
++++++++++++++++.                               slash
+>>.                                            p
+-------.                                       i
++++++.                                         n
+-------.                                       g
+<<---------------.                             space
+>>+++++++++.                                   p
+-------.                                       i
++++++.                                         n
+-------.                                       g
+<<----------------------.                      newline (10)
+[-]>[-]>[-]<<<                                 clear cells 1 2 3 and go home
+```
+
+End each route with a newline. Then put every cell back to zero and the
+pointer on cell 0. The next route starts on that clean tape.
+
+Or let `make:route` append the plainest Brainf\*ck that prints one more line:
+runs of `+` and `-`, a `.` for each byte, and a `[-]` at the end.
 
 ```sh
 ./lbf larafrick.bf make:route GET /posts/{id:numeric} posts.show | sh
@@ -323,15 +352,17 @@ The example app has two:
   app would check the token. Comparing strings in Brainf\*ck is left as an
   exercise for the reader.
 
-`./lbf larafrick.bf make:middleware NAME | sh` makes an empty middleware.
+`./lbf larafrick.bf make:middleware NAME | sh` makes a middleware with notes and
+no code. The Brainf\*ck is yours to write.
 
 ## Handlers
 
 A handler is the code of a route. It is plain Brainf\*ck. It runs when its route
 matches and the rules pass. It talks to the framework through the tape.
 
-`./lbf larafrick.bf make:handler users.show | sh` makes an empty handler in
-`http/handlers/users/show.bf`.
+`./lbf larafrick.bf make:handler users.show | sh` makes
+`http/handlers/users/show.bf` with notes and no code. The Brainf\*ck is yours to
+write.
 
 ### The rules
 
